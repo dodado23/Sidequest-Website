@@ -36,7 +36,7 @@ try {
     root.position.set(innerWidth<650?1.1:3,innerWidth<650?1.3:0,0);
     renderer.render(scene,camera);
   }
-  new THREE.GLTFLoader().load('assets/shape.glb',gltf=>{
+  function displayModel(gltf){
     const model=gltf.scene, meshes=[];
     model.traverse(node=>{if(node.isMesh)meshes.push(node)});
     for(const node of meshes){
@@ -70,7 +70,23 @@ try {
     const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
     model.position.sub(bounds.getCenter(new THREE.Vector3()));
     const holder=new THREE.Group();holder.add(model);holder.scale.setScalar(13.5/Math.max(size.x,size.y,size.z));root.add(holder);layout();
-  },undefined,error=>console.warn('Background shape unavailable',error));
+  }
+  const loader = new THREE.GLTFLoader();
+  const reportError = error => console.warn('Background shape unavailable', error);
+  if (location.protocol === 'file:') {
+    // Browsers restrict fetching binary files when the page is opened directly.
+    const script = document.createElement('script');
+    script.src = 'assets/local-shape.js';
+    script.onload = () => {
+      const bytes = Uint8Array.from(atob(window.localShape), char => char.charCodeAt(0));
+      delete window.localShape;
+      loader.parse(bytes.buffer, '', displayModel, reportError);
+    };
+    script.onerror = reportError;
+    document.head.append(script);
+  } else {
+    loader.load('assets/shape.glb', displayModel, undefined, reportError);
+  }
   addEventListener('resize',layout);layout();
   addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){pointerX=(e.clientX/innerWidth-.5)*.2;pointerY=(e.clientY/innerHeight-.5)*.2}},{passive:true});
   function frame(now){

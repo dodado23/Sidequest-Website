@@ -15,7 +15,7 @@ body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:400}h1,
 :root,body{background:#000}
 
 /* Overscan prevents blurred video edges from exposing the background. */
-#background{position:fixed;inset:-120px;width:calc(100% + 240px);height:calc(100% + 240px);object-fit:cover;object-position:center;filter:blur(10px);z-index:0;pointer-events:none}
+#background{position:fixed;inset:-120px;width:calc(100% + 240px);height:calc(100% + 240px);object-fit:cover;object-position:center;filter:blur(10px) brightness(85%);z-index:0;pointer-events:none}
 #scene{z-index:1}header,main,footer{z-index:2}
 
 header{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-weight:700}
